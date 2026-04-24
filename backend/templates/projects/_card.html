@@ -1,0 +1,40 @@
+<div class="project-card">
+  <a href="{% url 'projects:detail' project.pk %}" class="text-decoration-none">
+    <div class="d-flex align-items-start gap-2 mb-2">
+      <div class="flex-grow-1">
+        <div class="fw-semibold text-dark small">{{ project.title }}</div>
+        {% if project.description %}
+        <div class="text-muted" style="font-size:.75rem">{{ project.description|truncatechars:60 }}</div>
+        {% endif %}
+      </div>
+      <span class="badge bg-{{ project.priority_color }}-subtle text-{{ project.priority_color }} flex-shrink-0" style="font-size:.65rem">
+        {{ project.get_priority_display }}
+      </span>
+    </div>
+  </a>
+
+  {% if project.tasks_count > 0 %}
+  <div class="mb-2">
+    <div class="d-flex justify-content-between text-muted mb-1" style="font-size:.72rem">
+      <span>{{ project.tasks_done_count }}/{{ project.tasks_count }} tâches</span>
+      <span>{{ project.progress }}%</span>
+    </div>
+    <div class="progress" style="height:4px">
+      <div class="progress-bar bg-primary" style="width:{{ project.progress }}%"></div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="d-flex align-items-center gap-1 flex-wrap">
+    {% for tag in project.tags.all %}
+    <span class="badge rounded-pill" style="background:{{ tag.color }}20;color:{{ tag.color }};font-size:.65rem">
+      {{ tag.name }}
+    </span>
+    {% endfor %}
+    {% if project.due_date %}
+    <span class="ms-auto text-muted" style="font-size:.7rem">
+      <i class="bi bi-calendar3 me-1"></i>{{ project.due_date|date:"d/m" }}
+    </span>
+    {% endif %}
+  </div>
+</div>

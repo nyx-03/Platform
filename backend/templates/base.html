@@ -1,0 +1,204 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}RPi Platform{% endblock %}</title>
+  <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<nav class="sidebar" id="sidebar">
+
+  <div class="sidebar-brand">
+    <div class="d-flex align-items-center gap-3">
+      <div class="brand-icon">
+        <i class="bi bi-grid-3x3-gap-fill"></i>
+      </div>
+      <div>
+        <div class="brand-name">RPi Platform</div>
+        <div class="brand-sub">{{ request.user.username }}</div>
+      </div>
+    </div>
+  </div>
+
+  <ul class="sidebar-menu">
+
+    <!-- ── PostulTrack ── -->
+    <li class="menu-section">
+      <i class="bi bi-briefcase-fill me-1"></i>PostulTrack
+    </li>
+    <li>
+      <a href="{% url 'postulations:dashboard' %}"
+         class="menu-item {% if request.resolver_match.app_name == 'postulations' and request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <i class="bi bi-grid-1x2-fill"></i><span>Dashboard</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'postulations:list' %}"
+         class="menu-item {% if request.resolver_match.app_name == 'postulations' and request.resolver_match.url_name == 'list' %}active{% endif %}">
+        <i class="bi bi-list-ul"></i><span>Candidatures</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'postulations:create' %}"
+         class="menu-item {% if request.resolver_match.app_name == 'postulations' and request.resolver_match.url_name == 'create' %}active{% endif %}">
+        <i class="bi bi-plus-circle-fill"></i><span>Nouvelle</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'postulations:notifications' %}"
+         class="menu-item {% if request.resolver_match.app_name == 'postulations' and request.resolver_match.url_name == 'notifications' %}active{% endif %}">
+        <i class="bi bi-bell-fill"></i><span>Notifications</span>
+        {% if notif_count > 0 %}
+          <span class="badge bg-danger ms-auto rounded-pill">{{ notif_count }}</span>
+        {% endif %}
+      </a>
+    </li>
+
+    <!-- ── Projects ── -->
+    <li class="menu-section mt-2">
+      <i class="bi bi-kanban-fill me-1"></i>Projects
+    </li>
+    <li>
+      <a href="{% url 'projects:dashboard' %}"
+         class="menu-item {% if request.resolver_match.app_name == 'projects' and request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <i class="bi bi-kanban-fill"></i><span>Tableau</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'projects:list' %}"
+         class="menu-item {% if request.resolver_match.app_name == 'projects' and request.resolver_match.url_name == 'list' %}active{% endif %}">
+        <i class="bi bi-collection-fill"></i><span>Tous les projets</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'projects:create' %}"
+         class="menu-item {% if request.resolver_match.app_name == 'projects' and request.resolver_match.url_name == 'create' %}active{% endif %}">
+        <i class="bi bi-lightbulb-fill"></i><span>Nouvelle idée</span>
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'projects:tags' %}"
+         class="menu-item {% if request.resolver_match.app_name == 'projects' and request.resolver_match.url_name == 'tags' %}active{% endif %}">
+        <i class="bi bi-tags-fill"></i><span>Tags</span>
+      </a>
+    </li>
+
+    <!-- ── InventoryTrack ── -->
+    <li class="menu-section mt-2">
+      <i class="bi bi-box-seam-fill me-1"></i>Inventaire
+    </li>
+    <li>
+      <a href="/inventory/" class="menu-item {% block inventory_active %}{% endblock %}">
+        <i class="bi bi-box-seam-fill"></i><span>InventoryTrack</span>
+        <i class="bi bi-box-arrow-up-right ms-auto opacity-50" style="font-size:.7rem"></i>
+      </a>
+    </li>
+
+    <!-- ── Outils ── -->
+    <li class="menu-section mt-2">Outils</li>
+    <li>
+      <form method="post" action="{% url 'postulations:check_all_urls' %}" style="display:contents">
+        {% csrf_token %}
+        <button type="submit" class="menu-item menu-btn"
+                onclick="return confirm('Lancer la vérification de toutes les URLs ?')">
+          <i class="bi bi-arrow-clockwise"></i><span>Vérifier les URLs</span>
+        </button>
+      </form>
+    </li>
+    <li>
+      <a href="/admin/" class="menu-item" target="_blank">
+        <i class="bi bi-gear-fill"></i><span>Administration</span>
+      </a>
+    </li>
+
+  </ul>
+
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="user-avatar">{{ request.user.username|slice:":1"|upper }}</div>
+      <div class="user-info">
+        <div class="user-name">{{ request.user.username }}</div>
+        <form method="post" action="{% url 'logout' %}" style="display:contents">
+          {% csrf_token %}
+          <button type="submit" class="user-logout">
+            <i class="bi bi-box-arrow-left me-1"></i>Déconnexion
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</nav>
+
+<div class="main-wrapper">
+
+  <header class="topbar">
+    <button class="topbar-toggle d-md-none" id="sidebarToggle" type="button">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+    <div class="page-title">{% block page_title %}Dashboard{% endblock %}</div>
+    <div class="ms-auto d-flex align-items-center gap-2">
+      <a href="{% url 'postulations:notifications' %}"
+         class="btn btn-light btn-sm position-relative notif-btn"
+         title="Notifications">
+        {% if notif_count > 0 %}
+          <i class="bi bi-bell-fill text-danger"></i>
+          <span class="notif-badge">{{ notif_count }}</span>
+        {% else %}
+          <i class="bi bi-bell"></i>
+        {% endif %}
+      </a>
+      {% block topbar_actions %}{% endblock %}
+    </div>
+  </header>
+
+  {% if messages %}
+    <div class="px-4 pt-3">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm border-0" role="alert">
+          {% if message.tags == 'success' %}<i class="bi bi-check-circle-fill me-2"></i>
+          {% elif message.tags == 'danger' %}<i class="bi bi-exclamation-triangle-fill me-2"></i>
+          {% elif message.tags == 'warning' %}<i class="bi bi-exclamation-circle-fill me-2"></i>
+          {% else %}<i class="bi bi-info-circle-fill me-2"></i>{% endif %}
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <main class="page-content">
+    {% block content %}{% endblock %}
+  </main>
+
+</div>
+
+<script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script>
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  const sidebar = document.getElementById('sidebar');
+  const overlay = document.getElementById('sidebarOverlay');
+
+  function openSidebar() { sidebar.classList.add('open'); overlay.classList.add('show'); }
+  function closeSidebar() { sidebar.classList.remove('open'); overlay.classList.remove('show'); }
+
+  if (sidebarToggle) sidebarToggle.addEventListener('click', openSidebar);
+  if (overlay) overlay.addEventListener('click', closeSidebar);
+
+  {% if messages %}
+  document.querySelectorAll('.alert.fade').forEach(el => {
+    setTimeout(() => bootstrap.Alert.getOrCreateInstance(el).close(), 5000);
+  });
+  {% endif %}
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

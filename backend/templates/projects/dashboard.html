@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Projects — Tableau{% endblock %}
+{% block page_title %}Tableau de bord Projects{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'projects:create' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>Nouvelle idée
+  </a>
+{% endblock %}
+
+{% block content %}
+
+<!-- Stats -->
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-2">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon" style="background:#f1f5f9;color:#475569"><i class="bi bi-lightbulb-fill"></i></div>
+        <div><div class="stat-value">{{ stats.ideas }}</div><div class="stat-label">Idées</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon" style="background:#e0f2fe;color:#0369a1"><i class="bi bi-calendar-check-fill"></i></div>
+        <div><div class="stat-value">{{ stats.planned }}</div><div class="stat-label">Planifiés</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon" style="background:#dbeafe;color:#1d4ed8"><i class="bi bi-play-circle-fill"></i></div>
+        <div><div class="stat-value">{{ stats.in_progress }}</div><div class="stat-label">En cours</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon" style="background:#dcfce7;color:#15803d"><i class="bi bi-check-circle-fill"></i></div>
+        <div><div class="stat-value">{{ stats.done }}</div><div class="stat-label">Terminés</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon" style="background:#f3f4f6;color:#6b7280"><i class="bi bi-archive-fill"></i></div>
+        <div><div class="stat-value">{{ stats.archived }}</div><div class="stat-label">Archivés</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-6 col-md-2">
+    <div class="card stat-card h-100">
+      <div class="card-body d-flex align-items-center gap-3">
+        <div class="stat-icon" style="background:#ede9fe;color:#6d28d9"><i class="bi bi-collection-fill"></i></div>
+        <div><div class="stat-value">{{ stats.total }}</div><div class="stat-label">Total</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Kanban board -->
+<div class="row g-3">
+
+  {% for col_key, col_label, col_color, col_projects in kanban_columns %}
+  <div class="col-md-6 col-xl-3">
+    <div class="card h-100">
+      <div class="card-header bg-transparent border-0 pt-3 pb-2 d-flex align-items-center gap-2">
+        <span class="badge bg-{{ col_color }}">{{ col_projects|length }}</span>
+        <h6 class="fw-semibold mb-0">{{ col_label }}</h6>
+      </div>
+      <div class="card-body p-2 d-flex flex-column gap-2">
+        {% for p in col_projects %}
+          {% include "projects/_card.html" with project=p %}
+        {% empty %}
+          <div class="text-center text-muted py-3 small">
+            <i class="bi bi-inbox d-block mb-1"></i>Aucun projet
+          </div>
+        {% endfor %}
+      </div>
+      <div class="card-footer bg-transparent border-0 p-2">
+        <a href="{% url 'projects:create' %}" class="btn btn-sm btn-outline-secondary w-100">
+          <i class="bi bi-plus me-1"></i>Ajouter
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+
+</div>
+{% endblock %}

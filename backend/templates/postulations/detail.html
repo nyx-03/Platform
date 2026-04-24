@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}{{ postulation.poste }} — {{ postulation.entreprise }}{% endblock %}
+{% block page_title %}{{ postulation.entreprise }}{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'postulations:update' postulation.pk %}" class="btn btn-outline-secondary btn-sm">
+    <i class="bi bi-pencil me-1"></i>Modifier
+  </a>
+  <a href="{% url 'postulations:delete' postulation.pk %}" class="btn btn-outline-danger btn-sm">
+    <i class="bi bi-trash"></i>
+  </a>
+{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+
+  <!-- Informations principales -->
+  <div class="col-lg-8">
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-3 mb-3">
+          <div class="flex-grow-1">
+            <h4 class="fw-bold mb-1">{{ postulation.poste }}</h4>
+            <div class="text-muted">{{ postulation.entreprise }}</div>
+          </div>
+          <span class="badge-statut statut-{{ postulation.statut }} fs-6">{{ postulation.get_statut_display }}</span>
+        </div>
+
+        <div class="row g-2 text-sm mb-3">
+          {% if postulation.localisation %}
+          <div class="col-auto">
+            <span class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ postulation.localisation }}</span>
+          </div>
+          {% endif %}
+          {% if postulation.salaire %}
+          <div class="col-auto">
+            <span class="text-muted"><i class="bi bi-currency-euro me-1"></i>{{ postulation.salaire }}</span>
+          </div>
+          {% endif %}
+          <div class="col-auto">
+            <span class="text-muted"><i class="bi bi-calendar me-1"></i>{{ postulation.date_postulation|date:"d/m/Y" }}</span>
+          </div>
+        </div>
+
+        {% if postulation.url_offre %}
+        <div class="mb-3">
+          <div class="d-flex align-items-center gap-2">
+            <span class="url-indicator {{ postulation.url_statut }}"></span>
+            <a href="{{ postulation.url_offre }}" target="_blank" rel="noopener noreferrer"
+               class="text-truncate text-decoration-none small">
+              {{ postulation.url_offre|truncatechars:60 }}
+              <i class="bi bi-box-arrow-up-right ms-1 opacity-50"></i>
+            </a>
+            <a href="{% url 'postulations:check_url_single' postulation.pk %}"
+               class="btn btn-sm btn-outline-secondary ms-auto text-nowrap">
+              <i class="bi bi-arrow-clockwise me-1"></i>Vérifier
+            </a>
+          </div>
+          {% if postulation.url_derniere_verif %}
+          <div class="text-muted mt-1" style="font-size:.75rem">
+            Vérifié le {{ postulation.url_derniere_verif|date:"d/m/Y à H:i" }}
+            {% if postulation.url_code_http %}· HTTP {{ postulation.url_code_http }}{% endif %}
+          </div>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% if postulation.notes %}
+        <div class="border-top pt-3">
+          <h6 class="fw-semibold text-muted mb-2"><i class="bi bi-journal-text me-1"></i>Notes</h6>
+          <div class="text-body" style="white-space:pre-wrap">{{ postulation.notes }}</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Notifications liées -->
+    {% if notifs %}
+    <div class="card">
+      <div class="card-header bg-transparent border-0 pt-3 pb-2">
+        <h6 class="fw-semibold mb-0"><i class="bi bi-bell me-2 text-primary"></i>Notifications</h6>
+      </div>
+      <div class="card-body p-0">
+        {% for n in notifs %}
+        <div class="notif-item {% if not n.lue %}unread{% endif %} border-bottom">
+          <div class="notif-icon bg-{{ n.color }}-subtle text-{{ n.color }}">
+            <i class="bi {{ n.icon }}"></i>
+          </div>
+          <div class="flex-grow-1">
+            <div class="small text-dark">{{ n.message }}</div>
+            <div class="text-muted" style="font-size:.72rem">{{ n.created_at|date:"d/m/Y à H:i" }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar -->
+  <div class="col-lg-4">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h6 class="fw-semibold text-muted mb-3">Actions</h6>
+        <div class="d-grid gap-2">
+          <a href="{% url 'postulations:update' postulation.pk %}" class="btn btn-outline-primary">
+            <i class="bi bi-pencil me-2"></i>Modifier
+          </a>
+          {% if postulation.has_url %}
+          <a href="{% url 'postulations:check_url_single' postulation.pk %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-clockwise me-2"></i>Vérifier l'URL
+          </a>
+          {% endif %}
+          <a href="{% url 'postulations:delete' postulation.pk %}" class="btn btn-outline-danger">
+            <i class="bi bi-trash me-2"></i>Supprimer
+          </a>
+        </div>
+      </div>
+    </div>
+
+    {% if postulation.date_relance %}
+    <div class="card mb-3 {% if postulation.relance_overdue %}border-danger{% endif %}">
+      <div class="card-body">
+        <h6 class="fw-semibold text-muted mb-1">
+          <i class="bi bi-alarm me-1 {% if postulation.relance_overdue %}text-danger{% else %}text-warning{% endif %}"></i>
+          Relance prévue
+        </h6>
+        <div class="{% if postulation.relance_overdue %}text-danger fw-bold{% else %}fw-semibold{% endif %}">
+          {{ postulation.date_relance|date:"d/m/Y" }}
+          {% if postulation.relance_overdue %}
+          <span class="badge bg-danger ms-1">En retard</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-body">
+        <h6 class="fw-semibold text-muted mb-2">Métadonnées</h6>
+        <div class="text-muted small">
+          <div>Créé le {{ postulation.created_at|date:"d/m/Y" }}</div>
+          <div>Modifié le {{ postulation.updated_at|date:"d/m/Y à H:i" }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

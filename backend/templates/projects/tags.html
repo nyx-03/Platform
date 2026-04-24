@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Tags — Projects{% endblock %}
+{% block page_title %}Gestion des tags{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header bg-transparent border-0 pt-3 pb-2">
+        <h6 class="fw-semibold mb-0"><i class="bi bi-plus-circle me-2 text-primary"></i>Nouveau tag</h6>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{% url 'projects:tag_create' %}" novalidate>
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Nom</label>
+            {{ form.name }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Couleur</label>
+            {{ form.color }}
+          </div>
+          <button type="submit" class="btn btn-primary w-100">
+            <i class="bi bi-plus me-1"></i>Créer le tag
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header bg-transparent border-0 pt-3 pb-2">
+        <h6 class="fw-semibold mb-0"><i class="bi bi-tags-fill me-2 text-primary"></i>Mes tags</h6>
+      </div>
+      <div class="card-body p-0">
+        {% for tag in tags %}
+        <div class="d-flex align-items-center gap-3 px-3 py-2 border-bottom">
+          <span class="badge rounded-pill px-3 py-2" style="background:{{ tag.color }}">{{ tag.name }}</span>
+          <span class="text-muted small flex-grow-1">{{ tag.project_count }} projet{{ tag.project_count|pluralize }}</span>
+          <form method="post" action="{% url 'projects:tag_delete' tag.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-outline-danger"
+                    onclick="return confirm('Supprimer le tag {{ tag.name }} ?')">
+              <i class="bi bi-trash"></i>
+            </button>
+          </form>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-5">
+          <i class="bi bi-tags fs-2 d-block mb-2"></i>
+          Aucun tag. Créez-en un !
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

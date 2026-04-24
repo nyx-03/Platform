@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+{% block title %}Candidatures — PostulTrack{% endblock %}
+{% block page_title %}Mes candidatures{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'postulations:create' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>Nouvelle
+  </a>
+{% endblock %}
+
+{% block content %}
+
+<form method="get" class="card mb-3">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-3">
+        <label class="form-label small fw-semibold text-muted mb-1">Recherche</label>
+        <div class="input-group input-group-sm">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="text" name="q" value="{{ q_f }}" class="form-control" placeholder="Entreprise ou poste...">
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted mb-1">Statut</label>
+        <select name="statut" class="form-select form-select-sm">
+          <option value="">Tous</option>
+          {% for val, label in statut_choices %}
+            <option value="{{ val }}" {% if val == statut_f %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted mb-1">Statut URL</label>
+        <select name="url_statut" class="form-select form-select-sm">
+          <option value="">Tous</option>
+          {% for val, label in url_statut_choices %}
+            <option value="{{ val }}" {% if val == url_statut_f %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted mb-1">Du</label>
+        <input type="date" name="from_date" value="{{ from_date_f }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted mb-1">Au</label>
+        <input type="date" name="to_date" value="{{ to_date_f }}" class="form-control form-control-sm">
+      </div>
+      <div class="col-12 col-md-1 d-flex gap-1">
+        <button type="submit" class="btn btn-primary btn-sm flex-fill">
+          <i class="bi bi-funnel-fill"></i>
+        </button>
+        <a href="{% url 'postulations:list' %}" class="btn btn-outline-secondary btn-sm">
+          <i class="bi bi-x-lg"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-header bg-transparent border-0 d-flex align-items-center pt-3 pb-2">
+    <span class="text-muted small">{{ total_filtered }} résultat{{ total_filtered|pluralize }}</span>
+    <div class="ms-auto d-flex gap-1">
+      {% for val, label in sort_options %}
+        <a href="?{% if statut_f %}statut={{ statut_f }}&{% endif %}sort={{ val }}"
+           class="btn btn-sm {% if sort_f == val %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+          {{ label }}
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0 align-middle">
+      <thead>
+        <tr>
+          <th>Entreprise / Poste</th>
+          <th>Date</th>
+          <th>Localisation</th>
+          <th>Statut</th>
+          <th>URL</th>
+          <th>Relance</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in postulations %}
+        <tr>
+          <td>
+            <a href="{% url 'postulations:detail' p.pk %}" class="fw-medium text-decoration-none">
+              {{ p.entreprise }}
+            </a>
+            <div class="text-muted small">{{ p.poste }}</div>
+          </td>
+          <td class="text-nowrap text-muted small">{{ p.date_postulation|date:"d/m/Y" }}</td>
+          <td class="text-muted small">{{ p.localisation|default:"—" }}</td>
+          <td><span class="badge-statut statut-{{ p.statut }}">{{ p.get_statut_display }}</span></td>
+          <td>
+            {% if p.has_url %}
+              <span class="url-indicator {{ p.url_statut }}" title="{{ p.get_url_statut_display }}"></span>
+            {% else %}<span class="text-muted">—</span>{% endif %}
+          </td>
+          <td class="text-muted small">
+            {% if p.date_relance %}
+              <span class="{% if p.relance_overdue %}text-danger fw-semibold{% endif %}">
+                {{ p.date_relance|date:"d/m" }}
+                {% if p.relance_overdue %}<i class="bi bi-exclamation-circle"></i>{% endif %}
+              </span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <a href="{% url 'postulations:update' p.pk %}" class="btn btn-sm btn-outline-secondary" title="Modifier">
+                <i class="bi bi-pencil"></i>
+              </a>
+              <a href="{% url 'postulations:detail' p.pk %}" class="btn btn-sm btn-outline-primary" title="Détail">
+                <i class="bi bi-eye"></i>
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-center text-muted py-5">
+            <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+            Aucune candidature trouvée.
+            <a href="{% url 'postulations:create' %}">En créer une</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if postulations.has_other_pages %}
+  <div class="card-footer bg-transparent">
+    <nav>
+      <ul class="pagination pagination-sm mb-0 justify-content-center">
+        {% if postulations.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ postulations.previous_page_number }}&statut={{ statut_f }}&q={{ q_f }}">
+              <i class="bi bi-chevron-left"></i>
+            </a>
+          </li>
+        {% endif %}
+        <li class="page-item disabled">
+          <span class="page-link">{{ postulations.number }} / {{ postulations.paginator.num_pages }}</span>
+        </li>
+        {% if postulations.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ postulations.next_page_number }}&statut={{ statut_f }}&q={{ q_f }}">
+              <i class="bi bi-chevron-right"></i>
+            </a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

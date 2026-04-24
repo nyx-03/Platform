@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Projets & Idées{% endblock %}
+{% block page_title %}Tous les projets{% endblock %}
+
+{% block topbar_actions %}
+  <a href="{% url 'projects:create' %}" class="btn btn-primary btn-sm">
+    <i class="bi bi-plus-lg me-1"></i>Nouveau projet
+  </a>
+{% endblock %}
+
+{% block content %}
+
+<form method="get" class="card mb-3">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-12 col-md-4">
+        <label class="form-label small fw-semibold text-muted mb-1">Recherche</label>
+        <div class="input-group input-group-sm">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="text" name="q" value="{{ q_f }}" class="form-control" placeholder="Titre ou description...">
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted mb-1">Statut</label>
+        <select name="status" class="form-select form-select-sm">
+          <option value="">Tous</option>
+          {% for val, label in status_choices %}
+            <option value="{{ val }}" {% if val == status_f %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted mb-1">Priorité</label>
+        <select name="priority" class="form-select form-select-sm">
+          <option value="">Toutes</option>
+          {% for val, label in priority_choices %}
+            <option value="{{ val }}" {% if val == priority_f %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-6 col-md-2">
+        <label class="form-label small fw-semibold text-muted mb-1">Tag</label>
+        <select name="tag" class="form-select form-select-sm">
+          <option value="">Tous</option>
+          {% for tag in user_tags %}
+            <option value="{{ tag.id }}" {% if tag.id|stringformat:"s" == tag_f %}selected{% endif %}>{{ tag.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-auto d-flex gap-1">
+        <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel-fill"></i></button>
+        <a href="{% url 'projects:list' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-x-lg"></i></a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="row g-3">
+  {% for project in projects %}
+  <div class="col-md-6 col-xl-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-2 mb-2">
+          <div class="flex-grow-1">
+            <h6 class="fw-semibold mb-1">
+              <a href="{% url 'projects:detail' project.pk %}" class="text-decoration-none text-dark">
+                {{ project.title }}
+              </a>
+            </h6>
+            {% if project.description %}
+            <p class="text-muted small mb-2">{{ project.description|truncatechars:80 }}</p>
+            {% endif %}
+          </div>
+          <span class="badge bg-{{ project.priority_color }}" style="font-size:.65rem">{{ project.get_priority_display }}</span>
+        </div>
+
+        {% if project.tasks_count > 0 %}
+        <div class="mb-2">
+          <div class="d-flex justify-content-between text-muted mb-1" style="font-size:.72rem">
+            <span>{{ project.tasks_done_count }}/{{ project.tasks_count }} tâches</span>
+            <span>{{ project.progress }}%</span>
+          </div>
+          <div class="progress" style="height:4px">
+            <div class="progress-bar bg-primary" style="width:{{ project.progress }}%"></div>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="d-flex align-items-center gap-1 flex-wrap mt-2">
+          <span class="badge bg-{{ project.status_color }}-subtle text-{{ project.status_color }}">
+            {{ project.get_status_display }}
+          </span>
+          {% for tag in project.tags.all %}
+          <span class="badge rounded-pill" style="background:{{ tag.color }}20;color:{{ tag.color }};font-size:.65rem">
+            {{ tag.name }}
+          </span>
+          {% endfor %}
+          {% if project.due_date %}
+          <span class="ms-auto text-muted" style="font-size:.7rem">
+            <i class="bi bi-calendar3 me-1"></i>{{ project.due_date|date:"d/m/Y" }}
+          </span>
+          {% endif %}
+        </div>
+      </div>
+      <div class="card-footer bg-transparent border-top-0 d-flex gap-1 pt-0">
+        <a href="{% url 'projects:detail' project.pk %}" class="btn btn-sm btn-outline-primary flex-fill">
+          <i class="bi bi-eye me-1"></i>Voir
+        </a>
+        <a href="{% url 'projects:update' project.pk %}" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-pencil"></i>
+        </a>
+      </div>
+    </div>
+  </div>
+  {% empty %}
+  <div class="col-12">
+    <div class="text-center text-muted py-5">
+      <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+      Aucun projet trouvé.
+      <a href="{% url 'projects:create' %}">Créer votre première idée</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+{% endblock %}

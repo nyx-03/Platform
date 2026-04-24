@@ -1,0 +1,4 @@
+**/.env
+nginx/
+**/db.sqlite3
+**/__pycache__

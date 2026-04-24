@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Notifications — PostulTrack{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block topbar_actions %}
+  {% if unread_count > 0 %}
+  <form method="post" action="{% url 'postulations:mark_all_read' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-outline-secondary btn-sm">
+      <i class="bi bi-check-all me-1"></i>Tout marquer comme lu
+    </button>
+  </form>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<form method="get" class="card mb-3">
+  <div class="card-body">
+    <div class="row g-2 align-items-end">
+      <div class="col-md-4">
+        <label class="form-label small fw-semibold text-muted mb-1">Type</label>
+        <select name="type" class="form-select form-select-sm">
+          <option value="">Tous</option>
+          {% for val, label in type_choices %}
+            <option value="{{ val }}" {% if val == type_f %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-4">
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" name="show_read" value="1"
+                 id="showRead" {% if show_read %}checked{% endif %}>
+          <label class="form-check-label small" for="showRead">Afficher les lues</label>
+        </div>
+      </div>
+      <div class="col-auto d-flex gap-1">
+        <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-funnel-fill"></i></button>
+        <a href="{% url 'postulations:notifications' %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-x-lg"></i></a>
+      </div>
+    </div>
+  </div>
+</form>
+
+<div class="card">
+  <div class="card-body p-0">
+    {% for n in notifs %}
+    <div class="notif-item {% if not n.lue %}unread{% endif %} border-bottom">
+      <div class="notif-icon bg-{{ n.color }}-subtle text-{{ n.color }}">
+        <i class="bi {{ n.icon }}"></i>
+      </div>
+      <div class="flex-grow-1">
+        <div class="small text-dark">{{ n.message }}</div>
+        <div class="text-muted" style="font-size:.72rem">
+          <a href="{% url 'postulations:detail' n.postulation.pk %}" class="text-muted">
+            <i class="bi bi-building me-1"></i>{{ n.postulation.entreprise }}
+          </a>
+          &nbsp;·&nbsp;{{ n.created_at|date:"d/m/Y à H:i" }}
+          {% if n.lue %}&nbsp;·&nbsp;<span class="text-success"><i class="bi bi-check2"></i> Lue</span>{% endif %}
+        </div>
+      </div>
+      {% if not n.lue %}
+      <form method="post" action="{% url 'postulations:mark_read' n.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-sm btn-link text-muted p-0" title="Marquer comme lue">
+          <i class="bi bi-check2"></i>
+        </button>
+      </form>
+      {% endif %}
+    </div>
+    {% empty %}
+    <div class="text-center text-muted py-5">
+      <i class="bi bi-check-all fs-2 d-block mb-2"></i>
+      Aucune notification{% if not show_read %} non lue{% endif %}.
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if notifs.has_other_pages %}
+  <div class="card-footer bg-transparent">
+    <nav><ul class="pagination pagination-sm mb-0 justify-content-center">
+      {% if notifs.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ notifs.previous_page_number }}&type={{ type_f }}"><i class="bi bi-chevron-left"></i></a></li>
+      {% endif %}
+      <li class="page-item disabled"><span class="page-link">{{ notifs.number }} / {{ notifs.paginator.num_pages }}</span></li>
+      {% if notifs.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ notifs.next_page_number }}&type={{ type_f }}"><i class="bi bi-chevron-right"></i></a></li>
+      {% endif %}
+    </ul></nav>
+  </div>
+  {% endif %}
+</div>
+
+{% endblock %}

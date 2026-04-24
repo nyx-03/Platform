@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Supprimer — {{ postulation }}{% endblock %}
+{% block page_title %}Supprimer une candidature{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-6">
+    <div class="card border-danger">
+      <div class="card-body text-center p-5">
+        <i class="bi bi-exclamation-triangle-fill text-danger fs-1 mb-3 d-block"></i>
+        <h5 class="fw-bold mb-2">Confirmer la suppression</h5>
+        <p class="text-muted mb-4">
+          Voulez-vous supprimer la candidature<br>
+          <strong>{{ postulation.poste }}</strong> chez <strong>{{ postulation.entreprise }}</strong> ?
+          <br><small class="text-danger">Cette action est irréversible.</small>
+        </p>
+        <div class="d-flex gap-2 justify-content-center">
+          <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">
+              <i class="bi bi-trash me-1"></i>Supprimer définitivement
+            </button>
+          </form>
+          <a href="{% url 'postulations:detail' postulation.pk %}" class="btn btn-outline-secondary">
+            Annuler
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
